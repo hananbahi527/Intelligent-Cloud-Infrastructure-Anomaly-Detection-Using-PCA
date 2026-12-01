@@ -101,52 +101,80 @@ The project uses Principal Component Analysis to identify the dominant statistic
 
 Let the infrastructure dataset be represented by:
 
-\[
+
+$
+
 X \in \mathbb{R}^{n \times m}
-\]
+
+$
+
 
 Where:
 
-- \(n\): Number of observations.
-- \(m\): Number of monitoring metrics.
+- $n$: Number of observations.
+- $m$: Number of monitoring metrics.
 
 ### 2. Standardization
 
-\[
+
+$
+
 Z_{ij}=\frac{X_{ij}-\mu_j}{\sigma_j}
-\]
+
+$
+
 
 ### 3. Covariance Matrix
 
-\[
+
+$
+
 C=\frac{1}{n-1}Z^TZ
-\]
+
+$
+
 
 ### 4. Eigenvalue Decomposition
 
-\[
+
+$
+
 Cv_i=\lambda_i v_i
-\]
+
+$
+
 
 Eigenvectors represent principal directions, while eigenvalues represent the variance captured by those directions.
 
 ### 5. Dimensionality Reduction
 
-\[
+
+$
+
 T=ZV_k
-\]
+
+$
+
 
 ### 6. Reconstruction
 
-\[
+
+$
+
 \hat Z=TV_k^T
-\]
+
+$
+
 
 ### 7. Reconstruction Error
 
-\[
+
+$
+
 SPE_i=\sum_{j=1}^{m}(Z_{ij}-\hat Z_{ij})^2
-\]
+
+$
+
 
 Observations with unusually high reconstruction errors are potential anomalies.
 
@@ -154,11 +182,15 @@ Observations with unusually high reconstruction errors are potential anomalies.
 
 A threshold is estimated using normal validation observations.
 
-\[
-SPE_i > Threshold \Rightarrow Anomaly
-\]
 
-The project will also investigate Hotelling's \(T^2\) statistic to identify unusual observations within the retained principal-component subspace.
+$
+
+SPE_i > Threshold \Rightarrow Anomaly
+
+$
+
+
+The project will also investigate Hotelling's $T^2$ statistic to identify unusual observations within the retained principal-component subspace.
 
 ## Infrastructure Metrics
 
@@ -383,7 +415,7 @@ The intended workflow is:
 2. How does the number of retained principal components affect anomaly detection?
 3. How sensitive is reconstruction error to different anomaly types?
 4. How does PCA compare with independent univariate detection methods?
-5. Can combining reconstruction error and Hotelling's \(T^2\) improve detection coverage?
+5. Can combining reconstruction error and Hotelling's $T^2$ improve detection coverage?
 
 ## Limitations
 
