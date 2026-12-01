@@ -26,14 +26,14 @@
 <text x="78" y="374" class="file">├─ data/</text><text x="100" y="399" class="desc">generator.py</text><text x="100" y="423" class="desc">preprocessing.py</text>
 <text x="78" y="465" class="file">├─ pca/</text><text x="100" y="490" class="desc">pca.py</text>
 <text x="78" y="532" class="file">└─ detection/</text><text x="100" y="557" class="desc">scoring · threshold</text>
-<rect x="475" y="260" width="250" height="48" rx="14" fill="#2563A8"/><text x="498" y="291" class="folder">experiments/</text><text x="498" y="333" class="desc">Analysis &amp; evaluation</text>
-<text x="498" y="374" class="file">├─ notebooks/</text><text x="520" y="399" class="desc">data exploration</text><text x="520" y="423" class="desc">PCA mathematics</text>
-<text x="498" y="465" class="file">├─ evaluation/</text><text x="520" y="490" class="desc">metrics · baselines</text>
-<text x="498" y="532" class="file">└─ reports/</text><text x="520" y="557" class="desc">figures · findings</text>
-<rect x="895" y="260" width="250" height="48" rx="14" fill="#7C3AED"/><text x="918" y="291" class="folder">interface/</text><text x="918" y="333" class="desc">User-facing layer</text>
-<text x="918" y="374" class="file">├─ dashboard/</text><text x="940" y="399" class="desc">app.py</text>
-<text x="918" y="441" class="file">├─ visualization/</text><text x="940" y="466" class="desc">plots.py</text>
-<text x="918" y="508" class="file">└─ assets/</text><text x="940" y="533" class="desc">diagrams · graphics</text>
+<rect x="475" y="260" width="250" height="48" rx="14" fill="#2563A8"/><text x="498" y="291" class="folder">notebooks/ + reports/</text><text x="498" y="333" class="desc">Exploration &amp; research</text>
+<text x="498" y="374" class="file">├─ 01_data_exploration.ipynb</text><text x="520" y="399" class="desc">02_pca_mathematics.ipynb</text><text x="520" y="423" class="desc">03_anomaly_analysis.ipynb</text>
+<text x="498" y="465" class="file">├─ reports/</text><text x="520" y="490" class="desc">figures · results</text>
+<text x="498" y="532" class="file">└─ editable diagrams</text><text x="520" y="557" class="desc">architecture · PCA workflow</text>
+<rect x="895" y="260" width="250" height="48" rx="14" fill="#7C3AED"/><text x="918" y="291" class="folder">dashboard/ + assets/ + docs/</text><text x="918" y="333" class="desc">Dashboard, visuals &amp; diagrams</text>
+<text x="918" y="374" class="file">├─ dashboard/Streamlit interface</text><text x="940" y="399" class="desc">Streamlit interface</text>
+<text x="918" y="441" class="file">├─ assets/</text><text x="940" y="466" class="desc">SVG illustrations</text>
+<text x="918" y="508" class="file">└─ docs/diagrams/</text><text x="940" y="533" class="desc">Mermaid source files</text>
 <!-- bottom cards -->
 <g filter="url(#shadow)">
 <rect x="55" y="650" width="330" height="270" rx="16" fill="#183D3D" stroke="#34D399" stroke-width="2"/>
