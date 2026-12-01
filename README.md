@@ -67,6 +67,27 @@ The proposed pipeline separates data ingestion, preprocessing, model fitting, an
 
 </div>
 
+
+### PCA projection concept
+
+<div align="center">
+
+![Illustrative PCA projection](assets/pca-projection.svg)
+
+*Figure 4. Conceptual two-component projection with a normal cluster and synthetic outliers. Not model output.*
+
+</div>
+
+### Reconstruction-error threshold concept
+
+<div align="center">
+
+![Illustrative reconstruction error](assets/reconstruction-error.svg)
+
+*Figure 5. Synthetic anomaly-score illustration showing a validation threshold. Not measured performance.*
+
+</div>
+
 ## Mathematical Foundation
 
 The project uses Principal Component Analysis to identify the dominant statistical patterns in normal infrastructure behavior.
@@ -233,6 +254,21 @@ cloud-infrastructure-pca-anomaly-detection/
     └── workflows/
         └── tests.yml
 ```
+
+## Visual Assets and Editable Diagrams
+
+The repository includes scalable vector graphics (SVG) for crisp rendering in GitHub and documentation, plus editable Mermaid source files:
+
+- `assets/banner.svg` — README project banner.
+- `assets/architecture.svg` — system architecture diagram.
+- `assets/pca-workflow.svg` — mathematical processing pipeline.
+- `assets/illustrative-metrics.svg` — synthetic infrastructure telemetry example.
+- `assets/pca-projection.svg` — conceptual PCA feature-space illustration.
+- `assets/reconstruction-error.svg` — conceptual SPE threshold illustration.
+- `docs/diagrams/architecture.mmd` — editable architecture source.
+- `docs/diagrams/pca-workflow.mmd` — editable PCA workflow source.
+
+All example charts are explicitly illustrative. Replace them with plots generated from reproducible experiments once the data pipeline and detector are implemented.
 
 ## Development Roadmap
 
