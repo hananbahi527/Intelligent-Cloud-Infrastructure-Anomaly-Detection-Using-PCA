@@ -99,98 +99,85 @@ The project uses Principal Component Analysis to identify the dominant statistic
 
 ### 1. Data Representation
 
-Let the infrastructure dataset be represented by:
-
+Let the infrastructure dataset be represented by the matrix:
 
 $$
-
 X \in \mathbb{R}^{n \times m}
-
 $$
 
-
-Where:
-
-- $n$: Number of observations.
-- $m$: Number of monitoring metrics.
+where:
+- $n$ is the number of observations.
+- $m$ is the number of monitoring metrics.
 
 ### 2. Standardization
 
+Each metric is standardized using its mean and standard deviation:
 
 $$
-
-Z_{ij}=\frac{X_{ij}-\mu_j}{\sigma_j}
-
+Z_{ij} = \frac{X_{ij} - \mu_j}{\sigma_j}
 $$
 
+where $\mu_j$ and $\sigma_j$ are the mean and standard deviation of metric $j$, respectively.
 
 ### 3. Covariance Matrix
 
+The covariance matrix describes the relationships between the standardized metrics:
 
 $$
-
-C=\frac{1}{n-1}Z^TZ
-
+C = \frac{1}{n-1} Z^T Z
 $$
-
 
 ### 4. Eigenvalue Decomposition
 
+The eigenvalues and eigenvectors of the covariance matrix satisfy:
 
 $$
-
-Cv_i=\lambda_i v_i
-
+C v_i = \lambda_i v_i
 $$
 
-
-Eigenvectors represent principal directions, while eigenvalues represent the variance captured by those directions.
+Eigenvectors define the principal directions, while their corresponding eigenvalues indicate the variance captured along those directions.
 
 ### 5. Dimensionality Reduction
 
+The $k$ eigenvectors associated with the largest eigenvalues are assembled into the projection matrix $V_k$:
 
 $$
-
-T=ZV_k
-
+T = Z V_k
 $$
 
+This projects the standardized observations into a lower-dimensional principal-component space.
 
 ### 6. Reconstruction
 
+The projected data is mapped back into the original feature space:
 
 $$
-
-\hat Z=TV_k^T
-
+\hat{Z} = T V_k^T
 $$
-
 
 ### 7. Reconstruction Error
 
+The squared prediction error (SPE) for observation $i$ is calculated as:
 
 $$
-
-SPE_i=\sum_{j=1}^{m}(Z_{ij}-\hat Z_{ij})^2
-
+SPE_i = \sum_{j=1}^{m} \left( Z_{ij} - \hat{Z}_{ij} \right)^2
 $$
 
-
-Observations with unusually high reconstruction errors are potential anomalies.
+A large reconstruction error indicates that an observation is poorly represented by the retained principal components and may therefore be anomalous.
 
 ### 8. Anomaly Classification
 
-A threshold is estimated using normal validation observations.
-
-
-$$
-
-SPE_i > Threshold \Rightarrow Anomaly
+A detection threshold is estimated using normal validation observations:
 
 $$
+SPE_i > \text{Threshold} \;\Longrightarrow\; \text{Anomaly}
+$$
 
+An observation is flagged as a potential anomaly when its SPE exceeds this threshold.
 
-The project will also investigate Hotelling's $T^2$ statistic to identify unusual observations within the retained principal-component subspace.
+### 9. Hotelling's $T^2$ Statistic
+
+The project will also investigate Hotelling's $T^2$ statistic, which measures how far an observation lies from the center of the retained principal-component space. It complements SPE by detecting unusual observations that may still lie close to the PCA subspace.
 
 ## Infrastructure Metrics
 
