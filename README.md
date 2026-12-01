@@ -99,7 +99,7 @@ The project uses Principal Component Analysis to identify the dominant statistic
 
 ### 1. Data Representation
 
-Let the infrastructure dataset be represented by the matrix:
+Let the infrastructure dataset be represented by a matrix:
 
 $$
 X \in \mathbb{R}^{n \times m}
@@ -109,55 +109,89 @@ where:
 - $n$ is the number of observations.
 - $m$ is the number of monitoring metrics.
 
+Each row represents one observation, and each column represents one monitoring metric.
+
 ### 2. Standardization
 
-Each metric is standardized using its mean and standard deviation:
+Each metric is standardized using statistics calculated from the **normal training dataset**:
 
 $$
 Z_{ij} = \frac{X_{ij} - \mu_j}{\sigma_j}
 $$
 
-where $\mu_j$ and $\sigma_j$ are the mean and standard deviation of metric $j$, respectively.
+where $\mu_j$ and $\sigma_j$ are the training-set mean and standard deviation of metric $j$, respectively. The same training statistics are then applied to validation and test observations to prevent data leakage.
 
 ### 3. Covariance Matrix
 
-The covariance matrix describes the relationships between the standardized metrics:
+Because the standardized training data is centered column-wise, its sample covariance matrix is:
 
 $$
 C = \frac{1}{n-1} Z^T Z
 $$
 
+Here, $Z$ contains $n$ training observations and $m$ standardized metrics. The covariance matrix $C$ is an $m \times m$ symmetric matrix. Its eigendecomposition produces real eigenvalues and an orthonormal set of eigenvectors.
+
 ### 4. Eigenvalue Decomposition
 
-The eigenvalues and eigenvectors of the covariance matrix satisfy:
+The eigenvalues and eigenvectors satisfy:
 
 $$
 C v_i = \lambda_i v_i
 $$
 
-Eigenvectors define the principal directions, while their corresponding eigenvalues indicate the variance captured along those directions.
+The eigenvectors define the principal directions, while their corresponding eigenvalues indicate the variance captured along those directions. The eigenvectors are chosen to be orthonormal:
 
-### 5. Dimensionality Reduction
+$$
+V^T V = I
+$$
 
-The $k$ eigenvectors associated with the largest eigenvalues are assembled into the projection matrix $V_k$:
+where $V$ contains the eigenvectors as columns and $I$ is the identity matrix.
+
+### 5. Selecting Principal Components
+
+The eigenvalues are sorted in descending order:
+
+$$
+\lambda_1 \geq \lambda_2 \geq \cdots \geq \lambda_m \geq 0
+$$
+
+The number of retained components, $k$, will initially be selected to preserve at least 95% of the variance in the normal training data:
+
+$$
+\frac{\sum_{i=1}^{k}\lambda_i}{\sum_{i=1}^{m}\lambda_i} \geq 0.95
+$$
+
+This 95% criterion is an initial configuration, not a guarantee of optimal anomaly detection. Its effect will be evaluated experimentally, and alternative values of $k$ will be compared using validation data.
+
+### 6. Dimensionality Reduction
+
+The $k$ eigenvectors associated with the largest eigenvalues form the projection matrix:
+
+$$
+V_k = [v_1, v_2, \ldots, v_k]
+$$
+
+The standardized observations are projected into the lower-dimensional principal-component space:
 
 $$
 T = Z V_k
 $$
 
-This projects the standardized observations into a lower-dimensional principal-component space.
+where $T$ contains the retained principal-component scores.
 
-### 6. Reconstruction
+### 7. Reconstruction
 
-The projected data is mapped back into the original feature space:
+The projected data is mapped back into the original standardized feature space:
 
 $$
 \hat{Z} = T V_k^T
 $$
 
-### 7. Reconstruction Error
+This reconstruction approximates the original standardized observations using only the retained principal components.
 
-The squared prediction error (SPE) for observation $i$ is calculated as:
+### 8. Reconstruction Error
+
+The squared prediction error (SPE), also called the squared reconstruction error, for observation $i$ is:
 
 $$
 SPE_i = \sum_{j=1}^{m} \left( Z_{ij} - \hat{Z}_{ij} \right)^2
@@ -165,20 +199,33 @@ $$
 
 A large reconstruction error indicates that an observation is poorly represented by the retained principal components and may therefore be anomalous.
 
-### 8. Anomaly Classification
+### 9. Anomaly Threshold and Classification
 
-A detection threshold is estimated using normal validation observations:
+The initial threshold will be estimated from SPE scores calculated on a separate validation set containing only normal observations. The 99th percentile is used as the initial threshold:
 
 $$
-SPE_i > \text{Threshold} \;\Longrightarrow\; \text{Anomaly}
+\tau_{SPE} = Q_{0.99}\left( SPE_{\text{normal validation}} \right)
 $$
 
-An observation is flagged as a potential anomaly when its SPE exceeds this threshold.
+An observation is flagged as a potential anomaly when:
 
-### 9. Hotelling's $T^2$ Statistic
+$$
+SPE_i > \tau_{SPE} \;\Longrightarrow\; \text{Anomaly}
+$$
 
-The project will also investigate Hotelling's $T^2$ statistic, which measures how far an observation lies from the center of the retained principal-component space. It complements SPE by detecting unusual observations that may still lie close to the PCA subspace.
+The 99th-percentile threshold is an initial choice that targets a low false-alarm rate on normal validation data; it does not guarantee a 1% false-positive rate on unseen data. The threshold will be assessed on a separate test set and may be tuned using validation experiments.
 
+### 10. Hotelling's $T^2$ Statistic
+
+The project will also investigate Hotelling's $T^2$ statistic, which measures how far an observation lies from the center of the retained principal-component space:
+
+$$
+T_i^2 = \sum_{j=1}^{k} \frac{t_{ij}^2}{\lambda_j}
+$$
+
+where $t_{ij}$ is the score of observation $i$ on principal component $j$, and $\lambda_j$ is the corresponding eigenvalue. Hotelling's $T^2$ complements SPE: it detects observations that are unusual within the retained PCA subspace, while SPE detects observations that are poorly represented by that subspace.
+
+Both statistics will be evaluated to determine whether combining them improves anomaly detection coverage.
 ## Infrastructure Metrics
 
 The initial dataset will include:
