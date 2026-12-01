@@ -1,0 +1,13 @@
+flowchart TD
+    A["Raw metric matrix X"] --> B["Fit scaler on normal training data"]
+    B --> C["Standardized matrix Z"]
+    C --> D["Covariance matrix C = ZᵀZ / (n−1)"]
+    D --> E["Eigenvalue decomposition"]
+    E --> F["Sort eigenpairs and select k components"]
+    F --> G["Project: T = ZVₖ"]
+    G --> H["Reconstruct: Ẑ = TVₖᵀ"]
+    H --> I["Compute SPE reconstruction error"]
+    I --> J["Calibrate threshold on normal validation data"]
+    J --> K{"Score exceeds threshold?"}
+    K -->|Yes| L["Flag for investigation"]
+    K -->|No| M["Treat as normal"]
