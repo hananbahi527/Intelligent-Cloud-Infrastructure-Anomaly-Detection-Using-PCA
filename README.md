@@ -1,4 +1,13 @@
-# Intelligent Cloud Infrastructure Anomaly Detection Using PCA
+<div align="center">
+
+![Project banner](assets/banner.svg)
+
+**A research-oriented Python project combining cloud observability, linear algebra, and multivariate anomaly detection.**
+
+[Overview](#overview) · [Architecture](#system-architecture) · [Mathematics](#mathematical-foundation) · [Roadmap](#development-roadmap)
+
+</div>
+
 
 > A mathematical and data-driven approach to identifying unusual behavior in cloud infrastructure through Principal Component Analysis (PCA).
 
@@ -28,39 +37,35 @@ The primary objective is to implement PCA mathematically from scratch, evaluate 
 
 ## System Architecture
 
-```text
-Infrastructure Metrics
-         |
-         v
-    Data Collection
-         |
-         v
-   Data Preprocessing
-         |
-         v
-   Data Standardization
-         |
-         v
-  PCA Model (From Scratch)
-         |
-         v
-  Dimensionality Reduction
-         |
-         v
-    Data Reconstruction
-         |
-         v
-   Anomaly Score Calculation
-         |
-         v
-   Threshold-Based Detection
-         |
-         v
-  Evaluation and Visualization
-         |
-         v
-     Monitoring Dashboard
-```
+The proposed pipeline separates data ingestion, preprocessing, model fitting, anomaly scoring, evaluation, and presentation.
+
+<div align="center">
+
+![System architecture](assets/architecture.svg)
+
+*Figure 1. Proposed end-to-end architecture. Components are planned and will be implemented incrementally.*
+
+</div>
+
+### PCA processing workflow
+
+<div align="center">
+
+![PCA mathematical workflow](assets/pca-workflow.svg)
+
+*Figure 2. Mathematical workflow from standardized telemetry to reconstruction-error scoring.*
+
+</div>
+
+### Example infrastructure telemetry
+
+<div align="center">
+
+![Illustrative infrastructure telemetry](assets/illustrative-metrics.svg)
+
+*Figure 3. Synthetic illustrative time series showing an injected CPU spike. This is a design illustration, not a measured result or model evaluation.*
+
+</div>
 
 ## Mathematical Foundation
 
@@ -271,9 +276,9 @@ No performance results will be reported until experiments have actually been con
 Clone the repository:
 
 ```bash
-git clone https://github.com/hananbahi527/cloud-infrastructure-pca-anomaly-detection.git
+git clone https://github.com/hananbahi527/Intelligent-Cloud-Infrastructure-Anomaly-Detection-Using-PCA.git
 
-cd cloud-infrastructure-pca-anomaly-detection
+cd Intelligent-Cloud-Infrastructure-Anomaly-Detection-Using-PCA
 ```
 
 Create a virtual environment:
