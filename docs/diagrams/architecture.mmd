@@ -1,0 +1,11 @@
+flowchart LR
+    A["Infrastructure telemetry<br/>CPU · Memory · Disk · Network"] --> B["Preprocessing<br/>cleaning · standardization"]
+    B --> C["PCA engine<br/>covariance · eigendecomposition"]
+    C --> D["Anomaly scoring<br/>SPE · Hotelling T²"]
+    D --> E["Threshold decision"]
+    E --> F["Evaluation<br/>Precision · Recall · F1 · PR-AUC"]
+    E --> G["Dashboard<br/>trends · alerts · reports"]
+    F --> G
+    classDef source fill:#143653,stroke:#37B9DA,color:#F4F8FC
+    classDef model fill:#12334C,stroke:#4D9FE0,color:#F4F8FC
+    class A,B,C,D,E,F,G source
