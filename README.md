@@ -4,6 +4,11 @@
 
 **A research-oriented Python project combining cloud observability, linear algebra, and multivariate anomaly detection.**
 
+![Status](https://img.shields.io/badge/status-in%20development-0EA5E9?style=for-the-badge&logo=github)
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Math](https://img.shields.io/badge/core%20method-PCA-8B5CF6?style=for-the-badge)
+![Focus](https://img.shields.io/badge/domain-cloud%20infrastructure-0891B2?style=for-the-badge&logo=icloud&logoColor=white)
+
 [Overview](#overview) · [Architecture](#system-architecture) · [Mathematics](#mathematical-foundation) · [Roadmap](#development-roadmap)
 
 </div>
@@ -198,62 +203,85 @@ Both point anomalies and contextual anomalies will be investigated.
 
 ## Project Structure
 
-```text
-cloud-infrastructure-pca-anomaly-detection/
-│
+The repository is organized into focused layers: data generation, PCA and detection logic, analysis, visualization, and automated tests.
+
+<div align="center">
+
+![Color-coded project structure](assets/project-structure.svg)
+
+*Figure 6. Color-coded map of the planned repository modules. The exact file tree is shown below.*
+
+</div>
+
+<details>
+<summary><strong>Expand the complete directory tree</strong></summary>
+
+```bash
+Intelligent-Cloud-Infrastructure-Anomaly-Detection-Using-PCA/
 ├── README.md
 ├── requirements.txt
 ├── pyproject.toml
 ├── LICENSE
 ├── .gitignore
-│
 ├── configs/
 │   └── config.yaml
-│
 ├── data/
 │   ├── raw/
 │   ├── processed/
 │   └── README.md
-│
 ├── notebooks/
 │   ├── 01_data_exploration.ipynb
 │   ├── 02_pca_mathematics.ipynb
 │   └── 03_anomaly_analysis.ipynb
-│
 ├── src/
 │   ├── data/
 │   │   ├── generator.py
 │   │   └── preprocessing.py
-│   │
 │   ├── pca/
 │   │   └── pca.py
-│   │
 │   ├── detection/
 │   │   ├── scoring.py
 │   │   └── threshold.py
-│   │
 │   ├── evaluation/
 │   │   └── metrics.py
-│   │
 │   └── visualization/
 │       └── plots.py
-│
 ├── dashboard/
 │   └── app.py
-│
 ├── tests/
 │   ├── test_preprocessing.py
 │   ├── test_pca.py
 │   ├── test_detection.py
 │   └── test_evaluation.py
-│
 ├── reports/
 │   └── figures/
-│
+├── assets/
+│   ├── banner.svg
+│   ├── architecture.svg
+│   ├── pca-workflow.svg
+│   ├── illustrative-metrics.svg
+│   ├── pca-projection.svg
+│   ├── reconstruction-error.svg
+│   └── project-structure.svg
+├── docs/
+│   └── diagrams/
+│       ├── architecture.mmd
+│       └── pca-workflow.mmd
 └── .github/
     └── workflows/
         └── tests.yml
 ```
+
+</details>
+
+**How to read the structure**
+
+- **src/** — reusable application logic and mathematical implementation.
+- **notebooks/** — exploration and step-by-step mathematical experiments.
+- **dashboard/, assets/, and docs/** — interactive presentation and visual resources.
+- **data/** — raw and processed datasets.
+- **tests/ and configs/** — validation and reproducible settings.
+- **.github/ and root files** — automation, dependencies, and project metadata.
 
 ## Visual Assets and Editable Diagrams
 
@@ -265,6 +293,7 @@ The repository includes scalable vector graphics (SVG) for crisp rendering in Gi
 - `assets/illustrative-metrics.svg` — synthetic infrastructure telemetry example.
 - `assets/pca-projection.svg` — conceptual PCA feature-space illustration.
 - `assets/reconstruction-error.svg` — conceptual SPE threshold illustration.
+- `assets/project-structure.svg` — color-coded map of the repository architecture.
 - `docs/diagrams/architecture.mmd` — editable architecture source.
 - `docs/diagrams/pca-workflow.mmd` — editable PCA workflow source.
 
