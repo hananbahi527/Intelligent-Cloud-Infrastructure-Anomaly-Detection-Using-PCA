@@ -1,1 +1,348 @@
-# Intelligent-Cloud-Infrastructure-Anomaly-Detection-Using-PCA
+# Intelligent Cloud Infrastructure Anomaly Detection Using PCA
+
+> A mathematical and data-driven approach to identifying unusual behavior in cloud infrastructure through Principal Component Analysis (PCA).
+
+**Status:** In Development
+
+## Overview
+
+Modern cloud infrastructures generate large volumes of monitoring data, including CPU utilization, memory consumption, disk activity, network traffic, and application latency.
+
+Analyzing these metrics independently can make it difficult to identify unusual relationships between infrastructure resources.
+
+This project aims to develop a multivariate anomaly detection system using **Principal Component Analysis (PCA)**. The system learns normal infrastructure behavior from historical monitoring data and identifies observations that deviate from the learned statistical patterns.
+
+The primary objective is to implement PCA mathematically from scratch, evaluate its anomaly detection capabilities, and demonstrate the results through an interactive monitoring dashboard.
+
+## Objectives
+
+- Understand and implement PCA using linear algebra.
+- Generate realistic cloud infrastructure monitoring datasets.
+- Analyze correlations between infrastructure metrics.
+- Detect multivariate anomalies using PCA reconstruction error.
+- Investigate Hotelling's T-squared statistic.
+- Evaluate detection performance using statistical metrics.
+- Compare the custom implementation against Scikit-learn.
+- Build an interactive monitoring dashboard.
+- Develop a reproducible and well-tested software project.
+
+## System Architecture
+
+```text
+Infrastructure Metrics
+         |
+         v
+    Data Collection
+         |
+         v
+   Data Preprocessing
+         |
+         v
+   Data Standardization
+         |
+         v
+  PCA Model (From Scratch)
+         |
+         v
+  Dimensionality Reduction
+         |
+         v
+    Data Reconstruction
+         |
+         v
+   Anomaly Score Calculation
+         |
+         v
+   Threshold-Based Detection
+         |
+         v
+  Evaluation and Visualization
+         |
+         v
+     Monitoring Dashboard
+```
+
+## Mathematical Foundation
+
+The project uses Principal Component Analysis to identify the dominant statistical patterns in normal infrastructure behavior.
+
+### 1. Data Representation
+
+Let the infrastructure dataset be represented by:
+
+\[
+X \in \mathbb{R}^{n \times m}
+\]
+
+Where:
+
+- \(n\): Number of observations.
+- \(m\): Number of monitoring metrics.
+
+### 2. Standardization
+
+\[
+Z_{ij}=\frac{X_{ij}-\mu_j}{\sigma_j}
+\]
+
+### 3. Covariance Matrix
+
+\[
+C=\frac{1}{n-1}Z^TZ
+\]
+
+### 4. Eigenvalue Decomposition
+
+\[
+Cv_i=\lambda_i v_i
+\]
+
+Eigenvectors represent principal directions, while eigenvalues represent the variance captured by those directions.
+
+### 5. Dimensionality Reduction
+
+\[
+T=ZV_k
+\]
+
+### 6. Reconstruction
+
+\[
+\hat Z=TV_k^T
+\]
+
+### 7. Reconstruction Error
+
+\[
+SPE_i=\sum_{j=1}^{m}(Z_{ij}-\hat Z_{ij})^2
+\]
+
+Observations with unusually high reconstruction errors are potential anomalies.
+
+### 8. Anomaly Classification
+
+A threshold is estimated using normal validation observations.
+
+\[
+SPE_i > Threshold \Rightarrow Anomaly
+\]
+
+The project will also investigate Hotelling's \(T^2\) statistic to identify unusual observations within the retained principal-component subspace.
+
+## Infrastructure Metrics
+
+The initial dataset will include:
+
+| Metric | Description |
+|---|---|
+| CPU Utilization | Percentage of CPU usage |
+| Memory Utilization | Percentage of memory consumption |
+| Disk I/O | Disk read/write activity |
+| Network Throughput | Incoming and outgoing network traffic |
+| Request Latency | Application response time |
+| Request Rate | Number of requests over time |
+
+## Anomaly Scenarios
+
+The simulator will generate normal infrastructure behavior and controlled anomalous scenarios.
+
+1. **CPU Overload:** Unusually high CPU utilization.
+2. **Memory Leak:** Gradually increasing memory consumption.
+3. **Network Anomaly:** Unexpected network traffic spikes.
+4. **Disk I/O Anomaly:** Unusual disk activity.
+5. **Latency Anomaly:** Unexpected application response delays.
+6. **Multivariate Anomaly:** Unusual combinations of individually plausible metric values.
+
+Both point anomalies and contextual anomalies will be investigated.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| NumPy | Matrix operations and eigenvalue decomposition |
+| Pandas | Dataset processing |
+| Scikit-learn | Independent PCA comparison and baseline |
+| Matplotlib | Statistical visualization |
+| Seaborn | Exploratory data visualization |
+| Streamlit | Interactive dashboard |
+| Pytest | Automated testing |
+| Git & GitHub | Version control and collaboration |
+| GitHub Actions | Continuous integration |
+
+## Project Structure
+
+```text
+cloud-infrastructure-pca-anomaly-detection/
+│
+├── README.md
+├── requirements.txt
+├── pyproject.toml
+├── LICENSE
+├── .gitignore
+│
+├── configs/
+│   └── config.yaml
+│
+├── data/
+│   ├── raw/
+│   ├── processed/
+│   └── README.md
+│
+├── notebooks/
+│   ├── 01_data_exploration.ipynb
+│   ├── 02_pca_mathematics.ipynb
+│   └── 03_anomaly_analysis.ipynb
+│
+├── src/
+│   ├── data/
+│   │   ├── generator.py
+│   │   └── preprocessing.py
+│   │
+│   ├── pca/
+│   │   └── pca.py
+│   │
+│   ├── detection/
+│   │   ├── scoring.py
+│   │   └── threshold.py
+│   │
+│   ├── evaluation/
+│   │   └── metrics.py
+│   │
+│   └── visualization/
+│       └── plots.py
+│
+├── dashboard/
+│   └── app.py
+│
+├── tests/
+│   ├── test_preprocessing.py
+│   ├── test_pca.py
+│   ├── test_detection.py
+│   └── test_evaluation.py
+│
+├── reports/
+│   └── figures/
+│
+└── .github/
+    └── workflows/
+        └── tests.yml
+```
+
+## Development Roadmap
+
+| Phase | Description | Status |
+|---|---|---|
+| 1 | Environment and project setup | Planned |
+| 2 | Infrastructure dataset generation | Planned |
+| 3 | PCA mathematical implementation | Planned |
+| 4 | Anomaly scoring and detection | Planned |
+| 5 | Experimental evaluation | Planned |
+| 6 | Interactive dashboard | Planned |
+| 7 | Testing and documentation | Planned |
+
+## Experimental Evaluation
+
+The system will be evaluated using:
+
+- Accuracy
+- Precision
+- Recall
+- F1-score
+- False Positive Rate
+- ROC-AUC
+- PR-AUC
+
+Additional experiments will investigate:
+
+- Different numbers of principal components.
+- Different anomaly detection thresholds.
+- Different anomaly types and severities.
+- The effect of correlated infrastructure metrics.
+- PCA versus individual-metric Z-score detection.
+- Custom PCA versus Scikit-learn PCA.
+
+The training dataset will contain normal observations, while labeled anomalies will be introduced into validation and test datasets to enable controlled evaluation.
+
+No performance results will be reported until experiments have actually been conducted.
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/hananbahi527/cloud-infrastructure-pca-anomaly-detection.git
+
+cd cloud-infrastructure-pca-anomaly-detection
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+## Running the Project
+
+The execution commands will be added as the corresponding modules are implemented.
+
+The intended workflow is:
+
+1. Generate infrastructure monitoring data.
+2. Preprocess and standardize the dataset.
+3. Train the PCA model using normal observations.
+4. Calculate anomaly scores.
+5. Evaluate detection performance.
+6. Launch the Streamlit dashboard.
+
+## Research Questions
+
+1. Can PCA identify unusual relationships between cloud infrastructure metrics?
+2. How does the number of retained principal components affect anomaly detection?
+3. How sensitive is reconstruction error to different anomaly types?
+4. How does PCA compare with independent univariate detection methods?
+5. Can combining reconstruction error and Hotelling's \(T^2\) improve detection coverage?
+
+## Limitations
+
+- PCA primarily captures linear relationships.
+- The learned normal behavior may change over time.
+- Poorly selected thresholds can produce false positives.
+- Synthetic data cannot fully represent production infrastructure.
+- Reconstruction error alone may miss anomalies within the retained PCA subspace.
+
+## Future Improvements
+
+- Integration with Prometheus metrics.
+- Real-time monitoring and anomaly detection.
+- Docker-based deployment.
+- Multi-server infrastructure monitoring.
+- Adaptive PCA for changing workloads.
+- Alerting and incident reporting.
+
+## References
+
+1. [Principal Component Analysis — Scikit-learn Documentation](https://scikit-learn.org/stable/modules/decomposition.html#pca)
+2. [PCA-Based Anomaly Detection — Microsoft Documentation](https://docs.azure.cn/en-us/machine-learning/component-reference/pca-based-anomaly-detection?view=azureml-api-2)
+3. [Adaptive Anomaly Detection in Cloud Using Robust and Scalable PCA — IEEE](https://ieeexplore.ieee.org/abstract/document/7904276)
+4. [NumPy Documentation](https://numpy.org/doc/stable/)
+
+## License
+
+This project is intended for educational and research purposes. The repository license will be selected during project setup.
+
+---
+
+**Project Focus:** Linear Algebra · Principal Component Analysis · Cloud Infrastructure · Statistical Anomaly Detection · Python Engineering
