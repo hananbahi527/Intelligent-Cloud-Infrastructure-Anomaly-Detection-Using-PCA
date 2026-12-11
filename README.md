@@ -44,7 +44,7 @@ The primary objective is to implement PCA mathematically from scratch, evaluate 
 
 The proposed pipeline separates data ingestion, preprocessing, model fitting, anomaly scoring, evaluation, and presentation.
 
-![System architecture: cloud telemetry flows through preprocessing, PCA, anomaly scoring, threshold decision, evaluation, and dashboard](assets/system-system-architecture.svg)
+![System architecture: cloud telemetry flows through preprocessing, PCA, anomaly scoring, threshold decision, evaluation, and dashboard](assets/system-architecture.svg)
 
 *Figure 1. Proposed end-to-end architecture. Components are planned and will be implemented incrementally.*
 
