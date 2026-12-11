@@ -44,7 +44,7 @@ The primary objective is to implement PCA mathematically from scratch, evaluate 
 
 The proposed pipeline separates data ingestion, preprocessing, model fitting, anomaly scoring, evaluation, and presentation.
 
-![System architecture: cloud telemetry flows through preprocessing, PCA, anomaly scoring, threshold decision, evaluation, and dashboard](assets/system-architecture.svg)
+![System architecture: cloud telemetry flows through preprocessing, PCA, anomaly scoring, threshold decision, evaluation, and dashboard](assets/system-system-architecture.svg)
 
 *Figure 1. Proposed end-to-end architecture. Components are planned and will be implemented incrementally.*
 
@@ -319,7 +319,7 @@ Intelligent-Cloud-Infrastructure-Anomaly-Detection-Using-PCA/
 │   └── figures/
 ├── assets/
 │   ├── banner.svg
-│   ├── architecture.svg
+│   ├── system-architecture.svg
 │   ├── pca-workflow.svg
 │   ├── illustrative-metrics.svg
 │   ├── pca-projection.svg
@@ -350,7 +350,7 @@ Intelligent-Cloud-Infrastructure-Anomaly-Detection-Using-PCA/
 The repository includes scalable vector graphics (SVG) for crisp rendering in GitHub and documentation, plus editable Mermaid source files:
 
 - `assets/banner.svg` — README project banner.
-- `assets/architecture.svg` — system architecture diagram.
+- `assets/system-architecture.svg` — system architecture diagram.
 - `assets/pca-workflow.svg` — mathematical processing pipeline.
 - `assets/illustrative-metrics.svg` — synthetic infrastructure telemetry example.
 - `assets/pca-projection.svg` — conceptual PCA feature-space illustration.
