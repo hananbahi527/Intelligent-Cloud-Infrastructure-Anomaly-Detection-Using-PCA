@@ -46,9 +46,9 @@ The proposed pipeline separates data ingestion, preprocessing, model fitting, an
 
 <div align="center">
 
-![System architecture](assets/architecture.svg)
+<img src="assets/architecture.svg" alt="System architecture" width="100%">
 
-*Figure 1. Proposed end-to-end architecture. Components are planned and will be implemented incrementally.*
+<p><em>Figure 1. Proposed end-to-end architecture. Components are planned and will be implemented incrementally.</em></p>
 
 </div>
 
