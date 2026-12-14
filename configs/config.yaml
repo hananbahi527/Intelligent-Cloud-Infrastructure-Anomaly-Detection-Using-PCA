@@ -1,0 +1,6 @@
+seed: 42
+n_rows: 1000
+anomaly_fraction: 0.10
+frequency: min
+train_fraction: 0.60
+validation_fraction: 0.20

@@ -365,8 +365,8 @@ All example charts are explicitly illustrative. Replace them with plots generate
 
 | Phase | Description | Status |
 |---|---|---|
-| 1 | Environment and project setup | Planned |
-| 2 | Infrastructure dataset generation | Planned |
+| 1 | Environment and project setup | In progress |
+| 2 | Infrastructure dataset generation | In progress |
 | 3 | PCA mathematical implementation | Planned |
 | 4 | Anomaly scoring and detection | Planned |
 | 5 | Experimental evaluation | Planned |
@@ -394,7 +394,7 @@ Additional experiments will investigate:
 - PCA versus individual-metric Z-score detection.
 - Custom PCA versus Scikit-learn PCA.
 
-The training dataset will contain normal observations, while labeled anomalies will be introduced into validation and test datasets to enable controlled evaluation.
+The training and validation partitions contain normal observations; labeled anomalies are introduced into the test partition for controlled evaluation.
 
 No performance results will be reported until experiments have actually been conducted.
 
@@ -428,7 +428,7 @@ pip install -r requirements.txt
 
 ## Running the Project
 
-The execution commands will be added as the corresponding modules are implemented.
+The data-generation command is documented in the Data Engineering section below. Remaining execution commands will be added as the model modules are implemented.
 
 The intended workflow is:
 
@@ -478,3 +478,21 @@ This project is intended for educational and research purposes. The repository l
 ---
 
 **Project Focus:** Linear Algebra · Principal Component Analysis · Cloud Infrastructure · Statistical Anomaly Detection · Python Engineering
+## Data engineering foundation
+
+Install dependencies with `pip install -r requirements.txt`. The generator produces six correlated telemetry metrics and six deterministic incident types. `configs/config.yaml` controls row count, seed, requested anomaly fraction, sampling frequency, and train/validation split fractions. Metric limits and anomaly magnitudes are fixed in code. Normal workload cycles use elapsed time: one daily cycle and one three-hour cycle, independent of sampling frequency. The default configuration uses 1,000 rows, seed 42, a 10% anomaly-row target, one-minute timestamps, and 60/20/20 chronological splits.
+
+Incidents occur only in the test partition and are distributed through it with at least one normal row between incident windows. CPU, network, disk, latency, and multivariate incidents span 3–8 rows. Memory leak incidents span 8–20 rows; memory rises, remains elevated, then recovers during the labeled event. This is an illustrative synthetic pattern, not a physically exact model of infrastructure. Six-type coverage requires at least 23 target anomaly rows and 28 test rows. A zero anomaly target is supported; a nonzero request that cannot fit all six incident types and the required normal gaps raises a clear error. If the requested count exceeds feasible test capacity, the achieved count is reduced to the largest feasible count.
+
+Generate and save data using the repository configuration in Windows PowerShell:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -c "from data import generate_dataset, load_config, save_dataset; c=load_config(); f=generate_dataset(n_rows=c['n_rows'], seed=c['seed'], anomaly_fraction=c['anomaly_fraction'], freq=c['frequency'], train_fraction=c['train_fraction'], validation_fraction=c['validation_fraction']); save_dataset(f, 'data/raw/cloud_metrics.csv')"
+```
+
+On Bash-compatible shells, prefix the Python command with `PYTHONPATH=src`. `save_dataset` writes the unchanged CSV schema and a `<filename>.csv.json` sidecar with seed, requested and achieved anomaly fractions, row counts, sampling/split settings, features, categories, category counts, limits, magnitudes, and incident spans. Load them with `frame, metadata = load_dataset('data/raw/cloud_metrics.csv')`.
+
+`chronological_split` parses valid timestamps, normalizes timezone-aware values to UTC, rejects mixed naive/aware values and duplicates, requires non-empty partitions, and raises if any anomaly would fall in training or validation. Naive generated timestamps remain naive. Fit `Standardizer` on the training partition; it rejects anomaly-labeled fit data, non-numeric or non-finite features, and overflowed statistics. It transforms only the six numeric features using the training mean and population standard deviation (`ddof=0`); zero-variance columns use scale 1. Transforming labeled test data is supported and does not change fitted statistics. Raw and processed CSV outputs are ignored by Git; the `.gitkeep` files preserve the empty directories.
+
+Run the data tests with `python -m pytest -q` after installing the requirements.
