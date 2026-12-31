@@ -151,6 +151,9 @@ def _sha256_file(path: Path) -> str:
 
 def save_dataset(frame: pd.DataFrame, path):
     """Save CSV data and a JSON metadata sidecar at ``<path>.json``."""
+    from .validation import validate_dataset
+
+    validate_dataset(frame)
     dest = Path(path)
     dest.parent.mkdir(parents=True, exist_ok=True)
     frame.to_csv(dest, index=False)
@@ -188,5 +191,8 @@ def load_dataset(path):
         raise ValueError("dataset columns do not match its metadata sidecar")
     if "is_anomaly" in frame and metadata.get("anomaly_count") != int(frame["is_anomaly"].sum()):
         raise ValueError("dataset anomaly count does not match its metadata sidecar")
+    from .validation import validate_dataset
+
+    validate_dataset(frame)
     frame.attrs["generation_metadata"] = metadata
     return frame, metadata

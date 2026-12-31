@@ -8,10 +8,238 @@ import pandas as pd
 import pytest
 
 from data import (
-    ANOMALIES, METRIC_COLUMNS, METRIC_LIMITS, Standardizer, chronological_split,
-    generate_dataset, load_config, load_dataset, save_dataset,
+    ANOMALIES, ANOMALY_CATEGORIES, CANONICAL_COLUMNS, COLUMN_SPECS, FEATURE_COLUMNS,
+    METRIC_COLUMNS, METRIC_LIMITS, Standardizer, chronological_split,
+    generate_dataset, generate_normal_metrics, inject_anomalies, load_config,
+    load_dataset, save_dataset, validate_dataset,
 )
 from data.generator import _apply_anomaly, _memory_leak_profile, _time_components
+from data.generator import ANOMALIES as GENERATOR_ANOMALIES
+from data.generator import METRIC_COLUMNS as GENERATOR_METRIC_COLUMNS
+from data.generator import METRIC_LIMITS as GENERATOR_METRIC_LIMITS
+from data import schema
+
+
+def test_canonical_schema_matches_generator_contract():
+    frame = generate_dataset(1000)
+    assert tuple(frame.columns) == CANONICAL_COLUMNS
+    assert tuple(METRIC_COLUMNS) == FEATURE_COLUMNS
+    assert tuple(ANOMALIES) == ANOMALY_CATEGORIES
+    schema_doc = (Path(__file__).parents[1] / "docs" / "dataset-schema.md").read_text(encoding="utf-8")
+    for spec in COLUMN_SPECS:
+        assert f"`{spec.name}`" in schema_doc
+        assert spec.unit in schema_doc
+    assert validate_dataset(frame) is None
+
+
+def test_schema_constants_keep_public_imports_and_values_compatible():
+    assert METRIC_COLUMNS == list(schema.FEATURE_COLUMNS)
+    assert GENERATOR_METRIC_COLUMNS == list(schema.FEATURE_COLUMNS)
+    assert ANOMALIES is schema.ANOMALY_CATEGORIES
+    assert GENERATOR_ANOMALIES is schema.ANOMALY_CATEGORIES
+    assert METRIC_LIMITS is schema.METRIC_LIMITS
+    assert GENERATOR_METRIC_LIMITS is schema.METRIC_LIMITS
+    assert METRIC_LIMITS == {
+        "cpu_utilization_pct": (0, 100),
+        "memory_utilization_pct": (0, 100),
+        "disk_io_mbps": (0, 200),
+        "network_throughput_mbps": (0, 500),
+        "application_latency_ms": (1, 1000),
+        "request_rate_per_sec": (0, 1000),
+    }
+    assert ANOMALIES == (
+        "cpu_overload", "memory_leak", "network_spike", "disk_io_anomaly",
+        "latency_spike", "multivariate",
+    )
+
+
+@pytest.mark.parametrize("count", [1, 20, 10_000])
+def test_normal_metrics_generation_is_normal_finite_bounded_and_reproducible(count):
+    first = generate_normal_metrics(count, seed=17)
+    second = generate_normal_metrics(count, seed=17)
+    assert first.equals(second)
+    assert tuple(first.columns) == CANONICAL_COLUMNS
+    assert not first["is_anomaly"].any()
+    assert first["anomaly_type"].eq("normal").all()
+    for name, (low, high) in METRIC_LIMITS.items():
+        assert pd.api.types.is_numeric_dtype(first[name])
+        assert np.isfinite(first[name]).all()
+        assert first[name].between(low, high).all()
+
+
+def test_normal_generation_seed_frequency_and_global_random_state():
+    np.random.seed(91)
+    before = np.random.get_state()
+    minute = generate_normal_metrics(30, seed=5, freq="min")
+    after = np.random.get_state()
+    hourly = generate_normal_metrics(30, seed=5, freq="h")
+    different_seed = generate_normal_metrics(30, seed=6, freq="min")
+    np.testing.assert_equal(before, after)
+    assert minute.timestamp.diff().dropna().iloc[0] == pd.Timedelta(minutes=1)
+    assert hourly.timestamp.diff().dropna().iloc[0] == pd.Timedelta(hours=1)
+    assert not minute.equals(different_seed)
+    for kwargs in ({"n_rows": 0}, {"n_rows": True}, {"seed": True}, {"freq": "bad"}, {"freq": ""}):
+        with pytest.raises(ValueError):
+            generate_normal_metrics(**kwargs)
+
+
+def test_configurable_single_and_multiple_anomaly_types():
+    single = generate_dataset(1000, anomaly_fraction=0.01, seed=3,
+                              anomaly_types=["cpu_overload"], incidents_per_type=1)
+    assert set(single.loc[single.is_anomaly, "anomaly_type"]) == {"cpu_overload"}
+    assert set(single.loc[~single.is_anomaly, "anomaly_type"]) == {"normal"}
+    multiple = generate_dataset(1000, anomaly_fraction=0.04, seed=3,
+                                anomaly_types=["cpu_overload", "memory_leak"], incidents_per_type=1)
+    assert set(multiple.loc[multiple.is_anomaly, "anomaly_type"]) == {"cpu_overload", "memory_leak"}
+    assert multiple.attrs["generation_metadata"]["anomaly_categories"] == ["cpu_overload", "memory_leak"]
+    for invalid in (["unknown"], ["cpu_overload", "cpu_overload"], [], [1]):
+        with pytest.raises(ValueError):
+            generate_dataset(1000, anomaly_types=invalid)
+    auto_sized = generate_dataset(1000, anomaly_fraction=0.05, seed=3,
+                                  anomaly_types=["cpu_overload"])
+    assert auto_sized.is_anomaly.sum() == 50
+    assert auto_sized.attrs["generation_metadata"]["incident_counts"] == {"cpu_overload": 7}
+    mapped = generate_dataset(
+        1000, anomaly_fraction=0.03, anomaly_types=["cpu_overload", "memory_leak"],
+        incidents_per_type={"cpu_overload": 1, "memory_leak": 1},
+    )
+    assert mapped.attrs["generation_metadata"]["incident_counts"] == {
+        "cpu_overload": 1, "memory_leak": 1,
+    }
+    with pytest.raises(ValueError, match="mapping keys"):
+        generate_dataset(1000, anomaly_types=["cpu_overload"],
+                         incidents_per_type={"memory_leak": 1})
+    assert not generate_dataset(1000, seed=44).equals(generate_dataset(1000, seed=45))
+
+
+def test_explicit_anomaly_placements_are_exact_and_reproducible():
+    normal = generate_normal_metrics(1000, seed=4)
+    normal.index = np.arange(100, 1100)
+    before = normal.copy(deep=True)
+    placements = [(820, 825, "cpu_overload"), (830, 838, "memory_leak")]
+    first = inject_anomalies(normal, placements=placements, anomaly_fraction=None, seed=8)
+    second = inject_anomalies(normal, placements=placements, anomaly_fraction=None, seed=8)
+    assert first.equals(second)
+    assert int(first.is_anomaly.sum()) == 13
+    assert first.loc[first.is_anomaly, "anomaly_type"].value_counts().to_dict() == {
+        "cpu_overload": 5, "memory_leak": 8,
+    }
+    assert first.attrs["generation_metadata"]["placement_mode"] == "explicit"
+    assert first.attrs["generation_metadata"]["incident_spans"][0]["start_row"] == 820
+    assert first.attrs["generation_metadata"]["incident_spans"][1]["end_row_exclusive"] == 838
+    pd.testing.assert_frame_equal(normal, before)
+    for invalid in (
+        [(700, 705, "cpu_overload")],
+        [(820, 825, "cpu_overload"), (824, 830, "memory_leak")],
+        [(820, 822, "cpu_overload")],
+        [(820, 825, "unknown")],
+    ):
+        with pytest.raises(ValueError):
+            inject_anomalies(normal, placements=invalid, anomaly_fraction=None)
+    generated = generate_dataset(
+        1000, placements=[(820, 825, "cpu_overload")],
+        anomaly_types=["cpu_overload"], seed=8,
+    )
+    assert generated.is_anomaly.sum() == 5
+    assert generated.attrs["generation_metadata"]["incident_spans"][0]["start_row"] == 820
+
+
+def test_injected_dataset_labels_metadata_ranges_and_integration():
+    frame = generate_dataset(1000, seed=23, anomaly_fraction=0.1)
+    validate_dataset(frame)
+    metadata = frame.attrs["generation_metadata"]
+    assert metadata["random_seed"] == 23
+    assert metadata["requested_anomaly_fraction"] == 0.1
+    assert metadata["achieved_anomaly_fraction"] == frame.is_anomaly.mean()
+    assert metadata["anomaly_count"] == int(frame.is_anomaly.sum())
+    assert metadata["incident_spans"]
+    for span in metadata["incident_spans"]:
+        start, end = span["start_row"], span["end_row_exclusive"]
+        assert frame.iloc[start:end].is_anomaly.all()
+        assert frame.iloc[start:end].anomaly_type.eq(span["anomaly_type"]).all()
+    train, validation, test = chronological_split(frame)
+    assert not train.is_anomaly.any() and not validation.is_anomaly.any()
+    assert test.is_anomaly.any()
+
+
+def test_complete_pipeline_round_trip_split_and_training_only_preprocessing(tmp_path):
+    normal = generate_normal_metrics(1000, seed=72)
+    frame = inject_anomalies(normal, ["cpu_overload", "memory_leak"], 0.05, seed=14)
+    validate_dataset(frame, expected_frequency="min")
+    path = tmp_path / "telemetry.csv"
+    save_dataset(frame, path)
+    loaded, metadata = load_dataset(path)
+    validate_dataset(loaded)
+    assert loaded.equals(frame)
+    assert metadata["incident_spans"] == frame.attrs["generation_metadata"]["incident_spans"]
+    train, validation, test = chronological_split(loaded)
+    scaler = Standardizer().fit(train)
+    train_values = scaler.transform(train)
+    validation_values = scaler.transform(validation)
+    test_values = scaler.transform(test)
+    np.testing.assert_allclose(train_values.mean(axis=0), np.zeros(len(FEATURE_COLUMNS)), atol=1e-12)
+    assert validation_values.shape[1] == test_values.shape[1] == len(FEATURE_COLUMNS)
+    assert not train.is_anomaly.any() and not validation.is_anomaly.any()
+    assert test.is_anomaly.any()
+
+
+@pytest.mark.parametrize("mutation, message", [
+    (lambda f: f.drop(columns="cpu_utilization_pct"), "missing required columns"),
+    (lambda f: f.assign(extra=1), "unexpected columns"),
+    (lambda f: f.rename(columns={"cpu_utilization_pct": "timestamp"}), "duplicate column names"),
+    (lambda f: f.rename(columns={"timestamp": "cpu_utilization_pct"}), "duplicate column names"),
+    (lambda f: f.assign(cpu_utilization_pct=True), "numeric, non-Boolean"),
+    (lambda f: f.assign(cpu_utilization_pct="bad"), "numeric, non-Boolean"),
+    (lambda f: f.assign(cpu_utilization_pct=np.nan), "non-finite"),
+    (lambda f: f.assign(cpu_utilization_pct=np.inf), "non-finite"),
+    (lambda f: f.assign(cpu_utilization_pct=-1), "within"),
+    (lambda f: f.assign(cpu_utilization_pct=101), "within"),
+    (lambda f: f.assign(timestamp=pd.NaT), "invalid timestamp"),
+    (lambda f: f.assign(timestamp="not a timestamp"), "invalid timestamp"),
+    (lambda f: f.assign(is_anomaly="false"), "Boolean labels"),
+    (lambda f: f.assign(anomaly_type="mystery"), "unsupported categories"),
+    (lambda f: f.assign(anomaly_type="cpu_overload"), "contradictory"),
+    (lambda f: f.iloc[:0], "must not be empty"),
+])
+def test_validator_rejects_invalid_dataset_without_mutation(mutation, message):
+    frame = generate_dataset(1000)
+    invalid = mutation(frame.copy(deep=True))
+    before = invalid.copy(deep=True)
+    with pytest.raises(ValueError, match=message):
+        validate_dataset(invalid)
+    pd.testing.assert_frame_equal(invalid, before)
+
+
+def test_validator_rejects_duplicates_order_timezone_and_frequency():
+    frame = generate_dataset(1000)
+    duplicate = frame.copy()
+    duplicate.loc[1, "timestamp"] = duplicate.loc[0, "timestamp"]
+    with pytest.raises(ValueError, match="duplicate timestamps"):
+        validate_dataset(duplicate)
+    reversed_frame = frame.iloc[::-1].reset_index(drop=True)
+    with pytest.raises(ValueError, match="chronological order"):
+        validate_dataset(reversed_frame)
+    reordered = frame[list(reversed(frame.columns))]
+    with pytest.raises(ValueError, match="canonical schema order"):
+        validate_dataset(reordered)
+    aware = frame.copy()
+    aware["timestamp"] = aware.timestamp.dt.tz_localize("UTC")
+    assert validate_dataset(aware, expected_frequency="min") is None
+    with pytest.raises(ValueError, match="expected frequency"):
+        validate_dataset(frame, expected_frequency="h")
+
+
+def test_validator_rejects_mixed_timezone_modes_and_public_custom_schema_argument():
+    frame = generate_dataset(1000)
+    mixed = frame.copy()
+    mixed["timestamp"] = mixed.timestamp.astype(object)
+    mixed.loc[0, "timestamp"] = pd.Timestamp(mixed.loc[0, "timestamp"], tz="UTC")
+    with pytest.raises(ValueError, match="cannot be mixed"):
+        validate_dataset(mixed)
+    with pytest.raises(TypeError, match="DataFrame"):
+        validate_dataset([])
+    with pytest.raises(TypeError, match="unexpected keyword argument 'schema'"):
+        validate_dataset(frame, schema=CANONICAL_COLUMNS)
 
 
 def test_generation_reproducible_and_six_type_coverage():
@@ -186,6 +414,7 @@ def test_csv_round_trip_preserves_schema_and_generation_metadata(tmp_path):
     save_dataset(frame, csv_path)
     assert (tmp_path / "telemetry.csv.json").is_file()
     loaded, metadata = load_dataset(csv_path)
+    assert validate_dataset(loaded) is None
     assert list(loaded.columns) == list(frame.columns)
     assert loaded.timestamp.equals(frame.timestamp)
     assert loaded.is_anomaly.sum() == frame.is_anomaly.sum()
