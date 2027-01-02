@@ -13,7 +13,6 @@
 
 </div>
 
-
 > A mathematical and data-driven approach to identifying unusual behavior in cloud infrastructure through Principal Component Analysis (PCA).
 
 **Status:** In Development
